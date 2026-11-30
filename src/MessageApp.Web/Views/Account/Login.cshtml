@@ -1,0 +1,11 @@
+@model LoginModel
+<main class="login">
+    <form asp-action="Login" method="post" class="login-card">
+        <img src="~/favicon.svg" alt="" width="64" height="64" />
+        <h1>Murmur</h1>
+        <p>Enter your name to start chatting.</p>
+        <input asp-for="Name" placeholder="Your name" aria-label="Your name" autocomplete="username" maxlength="40" autofocus />
+        <span asp-validation-for="Name" class="error" role="alert"></span>
+        <button type="submit" class="primary">Continue</button>
+    </form>
+</main>
