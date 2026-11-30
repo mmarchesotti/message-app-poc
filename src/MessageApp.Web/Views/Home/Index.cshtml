@@ -5,7 +5,7 @@
             <h1 title="Signed in as @User.Identity!.Name">@User.Identity!.Name</h1>
             <button type="button" class="icon" id="show-contacts" title="Contacts" aria-label="Contacts">👥</button>
             <button type="button" class="icon open-add-contact" title="Add contact" aria-label="Add contact">＋</button>
-            <button type="button" class="icon" id="toggle-theme" title="Light or dark theme" aria-label="Light or dark theme">◐</button>
+            <button type="button" class="icon" id="toggle-theme" title="Light or dark theme" aria-label="Light or dark theme">🌓</button>
             <form asp-controller="Account" asp-action="Logout" method="post">
                 <button type="submit" class="icon" title="Sign out" aria-label="Sign out">⏻</button>
             </form>
@@ -41,6 +41,7 @@
                 <button type="button" class="text-button" id="add-stranger">Add contact</button>
             </div>
             <div id="messages" role="log" aria-label="Messages" tabindex="0"></div>
+            <button type="button" id="jump" title="Go to the latest message" hidden></button>
             <div id="emoji-panel" hidden></div>
             <form id="composer">
                 <button type="button" class="icon" id="toggle-emoji" aria-label="Emoji" title="Emoji">☺</button>

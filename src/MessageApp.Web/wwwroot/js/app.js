@@ -72,12 +72,21 @@ $(() => {
     }
 
     function ticks(message) {
-        const marks = { pending: '🕓', failed: '!', sent: '✓', delivered: '✓✓', read: '✓✓' };
-        return el('span', `ticks ${message.status}`, marks[message.status])
+        const check = 'M1 6l3.5 3.5L11 2.5';
+        const shapes = {
+            pending: 'M6 1a5 5 0 1 0 .01 0M6 3.5V6l2 1.5', failed: 'M6 1v6M6 9.5v.5',
+            sent: check, delivered: `${check}M7 8.6l1 .9 6.5-7`, read: `${check}M7 8.6l1 .9 6.5-7`,
+        };
+        return el('span', `ticks ${message.status}`)
+            .html(`<svg viewBox="0 0 16 12" width="16" height="12" aria-hidden="true"><path d="${shapes[message.status]}"/></svg>`)
             .attr({ role: 'img', 'aria-label': message.status, title: message.status });
     }
 
     const rank = status => STATUS_ORDER.indexOf(status);
+    const isAtBottom = () => {
+        const { scrollHeight, scrollTop, clientHeight } = $messages[0];
+        return scrollHeight - scrollTop - clientHeight < 80;
+    };
     const isWatching = () => document.visibilityState === 'visible' && document.hasFocus();
     const conversationWith = id => conversations.find(c => c.partner.id === id);
 
@@ -204,8 +213,9 @@ $(() => {
         const chat = chats.get(activeId);
         if (!chat) return;
         const box = $messages[0];
-        const fromBottom = box.scrollHeight - box.scrollTop;
-        const atBottom = fromBottom - box.clientHeight < 80;
+        const top = box.scrollTop;
+        const fromBottom = box.scrollHeight - top;
+        const atBottom = isAtBottom();
 
         const items = [];
         let day = null;
@@ -222,7 +232,15 @@ $(() => {
             box.scrollTop = box.scrollHeight;
         } else if (scroll === 'keep') {
             box.scrollTop = box.scrollHeight - fromBottom; // older messages were added above
+        } else {
+            box.scrollTop = top;
         }
+        renderJump();
+    }
+
+    function renderJump() {
+        const unread = conversationWith(activeId)?.unreadCount ?? 0;
+        $('#jump').prop('hidden', isAtBottom()).text(unread ? `↓ ${unread} new` : '↓');
     }
 
     const sameMessage = (a, b) => a.clientId === b.clientId && a.isMine === b.isMine;
@@ -300,7 +318,7 @@ $(() => {
     }
 
     function markRead() {
-        if (!activeId || !isWatching() || !connection.isConnected()) return;
+        if (!activeId || !isWatching() || !isAtBottom() || !connection.isConnected()) return;
         const last = chats.get(activeId)?.messages.findLast(m => m.id && !m.isMine);
         const conversation = conversationWith(activeId);
         if (!last || !conversation?.unreadCount) return;
@@ -556,10 +574,14 @@ $(() => {
     });
 
     $messages.on('scroll', () => {
+        renderJump();
+        markRead();
         const chat = chats.get(activeId);
         const oldest = chat?.messages.find(m => m.id);
         if (chat?.hasMore && oldest && !chat.loading && $messages[0].scrollTop < 120) loadMessages(activeId, oldest.id);
     });
+
+    $('#jump').on('click', () => { $messages[0].scrollTop = $messages[0].scrollHeight; });
 
     $('#emoji-panel').append(EMOJIS.map(e => el('button', '', e).attr({ type: 'button', 'aria-label': `Insert ${e}` })));
     $('#emoji-panel').on('click', 'button', event => {
