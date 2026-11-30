@@ -8,12 +8,21 @@ using Microsoft.AspNetCore.SignalR;
 namespace MessageApp.Web.Hubs;
 
 [Authorize]
-public sealed class ChatHub(ChatService chat, PeopleService people, PresenceTracker presence) : Hub<IChatClient>
+public sealed class ChatHub(
+    ChatService chat, PeopleService people, PresenceTracker presence, IHostApplicationLifetime lifetime) : Hub<IChatClient>
 {
     private string UserId => Context.User!.GetId();
 
     public override async Task OnConnectedAsync()
     {
+        // SignalR closes connections when shutdown starts, but still accepts ones that arrive just after.
+        // Those clients would stay on a dying server; closing them makes them retry on its replacement.
+        if (lifetime.ApplicationStopping.IsCancellationRequested)
+        {
+            Context.Abort();
+            return;
+        }
+
         if (presence.Connect(UserId, Context.ConnectionId))
         {
             await AnnounceAsync(new PresenceDto(UserId, IsOnline: true, LastSeenAt: null));
