@@ -2,11 +2,29 @@ name: message-app-poc
 services:
   mongo:
     image: mongo:8.0
+    restart: unless-stopped
     ports: ["127.0.0.1:27017:27017"]
     volumes: ["mongo-data:/data/db"]
     healthcheck:
       test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
       interval: 5s
       retries: 10
+  # Only with `--profile app`; development uses `dotnet run` and needs just MongoDB.
+  web:
+    profiles: [app]
+    build: .
+    restart: unless-stopped
+    depends_on:
+      mongo: { condition: service_healthy }
+    # Loopback only: there are no passwords, so it must not be reachable from the network directly.
+    ports: ["127.0.0.1:5081:8080"]
+    environment:
+      Mongo__ConnectionString: mongodb://mongo:27017
+      # Apart from development: two servers on one database would not see each other's live events.
+      Mongo__Database: message_app_live
+      # Trusts the proxy in front, so that cookies and redirects know the site is on https.
+      ASPNETCORE_FORWARDEDHEADERS_ENABLED: "true"
+    volumes: ["web-keys:/keys"] # keeps people signed in across updates
 volumes:
   mongo-data:
+  web-keys:

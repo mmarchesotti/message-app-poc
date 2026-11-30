@@ -17,6 +17,16 @@ dotnet run --project src/MessageApp.Web
 
 Open http://localhost:5080. To chat with yourself, sign in with another name in a private window.
 
+### On a tailnet
+
+```sh
+docker compose --profile app up -d --build --wait
+tailscale serve --bg --https=10443 http://127.0.0.1:5081   # stop: tailscale serve --https=10443 off
+```
+
+The app then runs in a container that restarts with Docker, at `https://<machine>.<tailnet>.ts.net:10443`.
+Everyone on the tailnet can sign in under any name. Never use `tailscale funnel`, which is public.
+
 ## Test
 
 ```sh
