@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <ItemGroup>
+    <ProjectReference Include="../MessageApp.Core/MessageApp.Core.csproj" />
+    <ProjectReference Include="../MessageApp.Infrastructure/MessageApp.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>

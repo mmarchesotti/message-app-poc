@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/MessageApp.Core/MessageApp.Core.csproj" />
+    <Project Path="src/MessageApp.Infrastructure/MessageApp.Infrastructure.csproj" />
+    <Project Path="src/MessageApp.Web/MessageApp.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/MessageApp.IntegrationTests/MessageApp.IntegrationTests.csproj" />
+    <Project Path="tests/MessageApp.UnitTests/MessageApp.UnitTests.csproj" />
+  </Folder>
+</Solution>
