@@ -4,8 +4,10 @@ using MessageApp.Core.Services;
 using MessageApp.Infrastructure;
 using MessageApp.Web.Api;
 using MessageApp.Web.Auth;
+using MessageApp.Web.Hubs;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.SignalR;
 
 var builder = WebApplication.CreateBuilder(args);
 var services = builder.Services;
@@ -26,6 +28,8 @@ services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme).Ad
 var enumsAsText = new JsonStringEnumConverter(JsonNamingPolicy.CamelCase);
 services.AddControllersWithViews(options => options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()))
     .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(enumsAsText));
+services.AddSignalR(options => options.AddFilter<ChatExceptionFilter>())
+    .AddJsonProtocol(options => options.PayloadSerializerOptions.Converters.Add(enumsAsText));
 services.AddAntiforgery(options => options.HeaderName = "X-CSRF-TOKEN");
 services.AddProblemDetails();
 services.AddExceptionHandler<ChatExceptionHandler>();
@@ -40,6 +44,7 @@ app.UseExceptionHandler(new ExceptionHandlerOptions
 app.UseAuthentication();
 app.UseAuthorization();
 
+app.MapHub<ChatHub>("/hubs/chat");
 app.MapStaticAssets();
 app.MapControllerRoute("default", "{controller=Home}/{action=Index}").WithStaticAssets();
 

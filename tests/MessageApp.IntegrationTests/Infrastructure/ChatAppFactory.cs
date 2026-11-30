@@ -1,3 +1,8 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using Microsoft.AspNetCore.Http.Connections;
+using Microsoft.AspNetCore.SignalR.Client;
+using Microsoft.Extensions.DependencyInjection;
 using System.Net.Http.Json;
 using System.Text.RegularExpressions;
 using MessageApp.Core.Models;
@@ -44,6 +49,32 @@ public sealed partial class ChatAppFactory(MongoFixture mongo) : WebApplicationF
         var response = await client.PostAsJsonAsync("/api/contacts", new { name }, TestContext.Current.CancellationToken);
         response.EnsureSuccessStatusCode();
         return (await response.Content.ReadFromJsonAsync<PersonDto>(TestJson.Options, TestContext.Current.CancellationToken))!;
+    }
+
+    /// <summary>Connects to the hub over WebSockets with the cookie of a freshly signed-in user.</summary>
+    public async Task<ChatConnection> ConnectAsync(string name)
+    {
+        var login = await PostLoginAsync(CreateAnonymousClient(), name);
+        var cookie = login.Headers.GetValues("Set-Cookie").Single(c => c.StartsWith(".AspNetCore.Cookies", StringComparison.Ordinal)).Split(';')[0];
+
+        var hub = new HubConnectionBuilder()
+            .WithUrl(new Uri(Server.BaseAddress, "/hubs/chat"), HttpTransportType.WebSockets, options =>
+            {
+                options.SkipNegotiation = true;
+                options.WebSocketFactory = async (context, ct) =>
+                {
+                    var client = Server.CreateWebSocketClient();
+                    client.ConfigureRequest = request => request.Headers.Cookie = cookie;
+                    return await client.ConnectAsync(context.Uri, ct);
+                };
+            })
+            .AddJsonProtocol(o => o.PayloadSerializerOptions.Converters.Add(
+                new JsonStringEnumConverter(JsonNamingPolicy.CamelCase)))
+            .Build();
+
+        var connection = new ChatConnection(hub);
+        await hub.StartAsync(TestContext.Current.CancellationToken);
+        return connection;
     }
 
     private static async Task<string> GetTokenAsync(HttpClient client, string url)
