@@ -1,2 +1,82 @@
-<p>@User.Identity!.Name</p>
 @Html.AntiForgeryToken()
+<div id="app">
+    <aside id="sidebar" data-view="chats" aria-label="Conversations and contacts">
+        <header class="bar chats-only">
+            <h1 title="Signed in as @User.Identity!.Name">@User.Identity!.Name</h1>
+            <button type="button" class="icon" id="show-contacts" title="Contacts" aria-label="Contacts">👥</button>
+            <button type="button" class="icon open-add-contact" title="Add contact" aria-label="Add contact">＋</button>
+            <button type="button" class="icon" id="toggle-theme" title="Light or dark theme" aria-label="Light or dark theme">◐</button>
+            <form asp-controller="Account" asp-action="Logout" method="post">
+                <button type="submit" class="icon" title="Sign out" aria-label="Sign out">⏻</button>
+            </form>
+        </header>
+        <header class="bar contacts-only">
+            <button type="button" class="icon" id="show-chats" aria-label="Back to conversations">←</button>
+            <h1>Contacts</h1>
+            <button type="button" class="icon open-add-contact" title="Add contact" aria-label="Add contact">＋</button>
+        </header>
+        <div id="offline" role="status" hidden>Connecting…</div>
+        <div class="search"><input id="search" type="search" placeholder="Search conversations" aria-label="Search" autocomplete="off" /></div>
+        <nav id="list"></nav>
+    </aside>
+
+    <main id="chat">
+        <div id="welcome">
+            <img src="~/favicon.svg" alt="" width="80" height="80" />
+            <h2>Murmur</h2>
+            <p>Pick a conversation, or add a contact to start a new one.</p>
+        </div>
+        <section id="conversation" aria-label="Conversation">
+            <header class="bar">
+                <button type="button" class="icon" id="back" aria-label="Close conversation">←</button>
+                <span id="partner-avatar"></span>
+                <div class="partner">
+                    <h2 id="partner-name"></h2>
+                    <span id="partner-status"></span>
+                </div>
+                <button type="button" class="text-button" id="remove-contact">Remove contact</button>
+            </header>
+            <div id="stranger" hidden>
+                <span id="stranger-text"></span>
+                <button type="button" class="text-button" id="add-stranger">Add contact</button>
+            </div>
+            <div id="messages" role="log" aria-label="Messages" tabindex="0"></div>
+            <div id="emoji-panel" hidden></div>
+            <form id="composer">
+                <button type="button" class="icon" id="toggle-emoji" aria-label="Emoji" title="Emoji">☺</button>
+                <textarea id="message-input" rows="1" maxlength="4000" placeholder="Type a message" aria-label="Type a message"></textarea>
+                <button type="submit" class="icon send" aria-label="Send" title="Send">➤</button>
+            </form>
+        </section>
+    </main>
+</div>
+
+<dialog id="add-contact" aria-labelledby="add-contact-title">
+    <form id="add-contact-form">
+        <h2 id="add-contact-title">Add contact</h2>
+        <input id="contact-name" placeholder="Name" aria-label="Name" maxlength="40" autocomplete="off" autofocus />
+        <span id="contact-error" class="error" role="alert"></span>
+        <div class="actions">
+            <button type="button" class="text-button dialog-cancel">Cancel</button>
+            <button type="submit" class="primary">Add</button>
+        </div>
+    </form>
+</dialog>
+
+<dialog id="confirm" aria-labelledby="confirm-text">
+    <p id="confirm-text"></p>
+    <div class="actions">
+        <button type="button" class="text-button dialog-cancel">Cancel</button>
+        <button type="button" class="primary" id="confirm-ok"></button>
+    </div>
+</dialog>
+
+<div id="toasts" role="status"></div>
+
+@section Scripts {
+    <script src="~/lib/jquery.min.js" asp-append-version="true"></script>
+    <script src="~/lib/signalr.min.js" asp-append-version="true"></script>
+    <script src="~/js/format.js" asp-append-version="true"></script>
+    <script src="~/js/connection.js" asp-append-version="true"></script>
+    <script src="~/js/app.js" asp-append-version="true"></script>
+}
